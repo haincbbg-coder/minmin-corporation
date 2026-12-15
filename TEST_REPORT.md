@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử
 
-Chạy: `python -m pytest -q -rA` ngày 2026-12-15 17:42 UTC, Python 3.13.18.
+Chạy: `python -m pytest -q -rA` ngày 2026-12-15 17:56 UTC, Python 3.13.18.
 
 ```
 tests/test_corporation.py::test_500_distinct_agent_profiles
@@ -47,18 +47,13 @@ tests/test_corporation.py::test_pilot_and_work_based_payroll
 tests/test_corporation.py::test_owner_report_labels_sources
 tests/test_corporation.py::test_command_center_auth_and_api
 tests/test_corporation.py::test_load_500_agents_many_tasks
-44 passed in 7.19s
+tests/test_phase2.py::test_office_vouchers_become_real_B00_entries_once
+tests/test_phase2.py::test_office_finance_skips_when_unconfigured
+tests/test_phase2.py::test_os_usage_is_estimate_not_real_cost
+tests/test_phase2.py::test_os_usage_bad_token_blocks
+tests/test_phase2.py::test_meeting_turn_cap_and_owned_actions
+tests/test_phase2.py::test_software_factory_chain_and_ci_gate
+tests/test_phase2.py::test_ci_pending_retries_and_red_marks_failing
+tests/test_phase2.py::test_api_meetings_finance_and_app_request
+52 passed in 13.23s
 ```
-
-## Chạy đầu-cuối trên dữ liệu thật của hệ thống (không mock)
-
-- `init`: 500 hồ sơ, 20 phòng ban, 8 lãnh đạo active.
-- `pilot`: 26 Agent qua bài kiểm tra đầu vào, tuyển qua phê duyệt YELLOW (CEO đề nghị, CHRO duyệt); phát hành 1.000.000 MNC (CFO đề nghị, Kiểm toán D20 duyệt); cấp ngân sách cho phòng có người.
-- `tick` x2: 8 việc lịch chạy đến DONE, mỗi việc do Agent phụ trách làm và Agent khác review.
-- `payroll`: 6 Agent có KPI từ việc đã kiểm, CFO tính, CHRO xác nhận, D20 kiểm toán, CEO duyệt chi: 12.200 MNC.
-- `verify`: sổ cái 27 giao dịch hợp lệ, nhật ký kiểm toán 186 dòng hợp lệ.
-- Command Center: không khoá trả 401, có khoá trả số liệu thật (34 active, 466 dormant).
-
-## Chưa kiểm được
-- Gọi MinMin OS và Office thật: phiên phát triển không có máy chủ của chủ sở hữu; đã kiểm bằng máy chủ HTTP giả lập đúng hợp đồng đọc từ mã nguồn.
-- Giao dịch kinh doanh thật: chưa có kết nối.

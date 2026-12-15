@@ -19,6 +19,7 @@ from .evolution import AppRegistry, Evolution
 from .goals import Goals
 from .governance import Denied, Governance, NeedsApproval
 from .ledger import Ledger
+from .meetings import Meetings
 from .memory import Memory
 from .payroll import Payroll
 
@@ -39,6 +40,8 @@ DEFAULT_SCHEDULES = [
     ("checkpoint", "GOAL", 1800, "checkpoint", {}, 48),
     ("goal_rollup", "GOAL", 600, "goal_rollup", {}, 144),
     ("office_sync", "WATCH", 3600, "office_sync", {}, 24),
+    ("office_finance", "MONEY", 3600, "office_finance", {"days": 3}, 24),
+    ("os_usage", "WATCH", 86400, "os_usage", {}, 1),
 ]
 
 BREAKER_THRESHOLD = 3
@@ -61,13 +64,16 @@ class Corporation:
         self.business = Business(self.db, self.gov)
         self.evolution = Evolution(self.db, self.gov)
         self.apps = AppRegistry(self.db, self.gov)
+        self.meetings = Meetings(self.db, self.gov, self.goals, self.ledger)
+        self.http_opener = None  # tests inject a fake opener for plain HTTP reads (/usage, GitHub)
         self.os = connectors.minmin_os(os_opener)
         self.office = connectors.minmin_office(office_opener)
         self.handlers = {
             "health_check": self._h_health, "audit_verify": self._h_audit, "guardian_scan": self._h_guardian,
             "connector_probe": self._h_connectors, "owner_report": self._h_report, "checkpoint": self._h_checkpoint,
             "goal_rollup": self._h_rollup, "office_sync": self._h_office_sync, "os_delegate": self._h_os_delegate,
-            "export_os_agents": self._h_export_os_agents, "noop": lambda t: {"ok": True},
+            "export_os_agents": self._h_export_os_agents, "office_finance": self._h_office_finance,
+            "os_usage": self._h_os_usage, "ci_check": self._h_ci_check, "noop": lambda t: {"ok": True},
         }
         self.checkers = {"os_delegate": lambda t, r: bool(r.get("queued") or r.get("text")),
                          "owner_report": lambda t, r: Path(r.get("path", "")).exists()}
@@ -390,3 +396,19 @@ class Corporation:
         ids = t["payload"].get("agents") or [r["id"] for r in self.db.q("SELECT id FROM agents WHERE status='active'")]
         paths = [str(self.agents.export_os_agent(a, brain)) for a in ids]
         return {"ok": True, "exported": len(paths)}
+
+    def _h_office_finance(self, t):
+        from . import sync
+        if not self.office.configured:
+            return {"ok": True, "skipped": "MinMin Office chưa cấu hình (MMC_OFFICE_URL, MMC_OFFICE_TOKEN)"}
+        return sync.office_finance(self, int(t["payload"].get("days", 3)))
+
+    def _h_os_usage(self, t):
+        from . import sync
+        if not (os.environ.get("MMC_OS_URL") and connectors._read_token("MMC_OS_API_TOKEN", "MMC_OS_API_TOKEN_FILE")):
+            return {"ok": True, "skipped": "Chưa có MMC_OS_URL / MMC_OS_API_TOKEN"}
+        return sync.os_usage(self, self.http_opener)
+
+    def _h_ci_check(self, t):
+        from . import factory
+        return factory.ci_check(self, t, self.http_opener)

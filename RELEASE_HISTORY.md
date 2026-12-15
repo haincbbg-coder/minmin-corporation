@@ -1,5 +1,14 @@
 # Lịch sử phát hành
 
+## 0.2.0 - 2026-12-16 (Giai đoạn 2: dữ liệu thật và vận hành)
+- Nhập phiếu thu/chi ĐÃ DUYỆT từ MinMin Office (`truy_van` bảng vouchers) thành bút toán real của B00, mã chứng từ = mã phiếu, không nhập trùng, cảnh báo khi bị cắt 50 dòng. Lịch mỗi giờ (chế độ MONEY).
+- B00 "Doanh nghiệp hiện hữu" báo cáo riêng, KHÔNG cộng vào lợi nhuận công ty AI.
+- Chi phí AI từ MinMin OS `GET /usage/summary` ghi dạng ước tính (provenance=estimate), mỗi ngày một lần.
+- Phòng họp AI: bắt buộc gắn mục tiêu/việc, giới hạn lượt trong mã, chỉ chủ trì kết luận, mỗi kết luận sinh việc có người chịu trách nhiệm và người kiểm tra; trừ 50 MNC ngân sách phòng.
+- Software Factory đầu-cuối: PRD -> Build (MinMin OS) -> cổng CI đọc GitHub check-runs -> App Registry `tested`; phát hành vẫn cần YELLOW.
+- Command Center: tab Phòng họp AI, thẻ B00 ở Tài chính, `POST /api/apps` để đặt ứng dụng.
+- 52 test đạt.
+
 ## 0.1.0 - 2026-12-15 (Giai đoạn 00-08, một phần 09-11)
 - Audit MinMin OS 3.24.2 và MinMin Office 0.60, Capability Matrix, hợp đồng tích hợp MCP.
 - Persistent Goal Engine: Goal Tree, Task Queue 10 trạng thái, scheduler 10 chế độ, watchdog, retry, circuit breaker, dead-letter, checkpoint, resume.

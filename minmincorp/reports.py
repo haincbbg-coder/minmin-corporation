@@ -21,6 +21,8 @@ def owner_report(corp, day: str | None = None) -> dict:
     real = b.pnl(provenance="real")
     test = b.pnl(provenance="test")
     est = b.pnl(provenance="estimate")
+    b00 = b.pnl("B00", provenance="real")
+    b00_ai = b.pnl("B00", provenance="estimate")
     led = corp.ledger.summary()
     snap = corp.snapshot()
     ag = snap["agents"]
@@ -36,7 +38,7 @@ def owner_report(corp, day: str | None = None) -> dict:
     apps = corp.apps.all()
     L = [f"# Báo cáo chủ sở hữu {day}", "",
          f"_Tạo lúc {_ts(now())}. Nguồn: cơ sở dữ liệu MINMIN CORPORATION (fin_entries, ledger, tasks)._", "",
-         "## Tài chính THẬT (chỉ bút toán provenance=real, có chứng từ)", "",
+         "## Tài chính THẬT của công ty AI (chỉ bút toán provenance=real, có chứng từ, không gồm B00)", "",
          f"- Doanh thu ghi nhận: **{_vnd(real['revenue_recognized'])}**",
          f"- Tiền đã thu: {_vnd(real['cash_collected'])}",
          f"- Hoa hồng chờ xác nhận: {_vnd(real['commission_pending'])} | đã nhận: {_vnd(real['commission_paid'])}",
@@ -45,6 +47,10 @@ def owner_report(corp, day: str | None = None) -> dict:
          f"- Số bút toán: {real['entries']} | cập nhật lần cuối: {_ts(real['last_update'])}", ""]
     if real["entries"] == 0:
         L += ["> Chưa có giao dịch thật nào được ghi nhận. Mọi kênh bán đang chờ kết nối tài khoản thật (xem Ngoại lệ).", ""]
+    L += ["## Doanh nghiệp hiện hữu B00 (phiếu thu/chi đã duyệt trong MinMin Office, KHÔNG tính là do AI tạo ra)", "",
+          f"- Thu: {_vnd(b00['cash_collected'])} | Chi: {_vnd(b00['total_cost'])} | Chênh lệch: {_vnd(b00['net_profit'])}",
+          f"- Số phiếu: {b00['entries']} | cập nhật lần cuối: {_ts(b00['last_update'])}",
+          f"- Chi phí AI ước tính theo giá API (MinMin OS /usage, không phải tiền đã trả): {_vnd(b00_ai['total_cost'])}", ""]
     L += ["## Dữ liệu không phải tiền thật (KHÔNG cộng vào lợi nhuận)", "",
           f"- Dữ liệu thử nghiệm: {test['entries']} bút toán, lãi giả định {_vnd(test['net_profit'])}",
           f"- Ước tính: {est['entries']} bút toán", "",
