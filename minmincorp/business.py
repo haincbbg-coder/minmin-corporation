@@ -13,6 +13,9 @@ from .connectors import connector_status
 from .governance import Governance
 
 UNITS = [
+    # B00: the owner's existing business as recorded in MinMin Office. Shown separately: it is
+    # real money, but it is NOT revenue created by the AI company.
+    ("B00", "Doanh nghiệp hiện hữu (MinMin Office)", "D15", "office", ["minmin_office"]),
     ("B01", "Facebook Commerce", "D06", "facebook", ["facebook_pages", "pancake_pos"]),
     ("B02", "TikTok Shop", "D07", "tiktok", ["tiktok_shop"]),
     ("B03", "Shopee Commerce", "D08", "shopee", ["shopee_shop"]),
@@ -36,6 +39,7 @@ STAGES = ["DISCOVER", "RESEARCH", "VALIDATE", "PLAN", "CREATE", "PUBLISH", "SELL
 PROVENANCE = {"real", "test", "estimate", "unverified"}
 FIN_STAGE = {"expected", "recognized", "collected", "commission_pending", "commission_paid"}
 INCOME = {"revenue", "commission"}
+EXISTING_UNITS = ("B00",)  # the owner's existing business: reported apart, never counted as AI-company profit
 COST = {"cogs", "ads", "platform_fee", "ai_cost", "returns", "shipping", "tax", "other_cost"}
 
 
@@ -141,12 +145,15 @@ class Business:
                 dup += not ok
         return {"added": added, "duplicates": dup}
 
-    def pnl(self, unit: str | None = None, provenance: str = "real") -> dict:
+    def pnl(self, unit: str | None = None, provenance: str = "real", include_existing: bool = False) -> dict:
         where = "provenance=?"
         args: list = [provenance]
         if unit:
             where += " AND unit=?"
             args.append(unit)
+        elif not include_existing:
+            where += " AND unit NOT IN (%s)" % ",".join("?" * len(EXISTING_UNITS))
+            args += list(EXISTING_UNITS)
         rows = self.db.q(f"SELECT category, stage, SUM(amount_vnd) s, COUNT(*) n, MAX(recorded_at) last "
                          f"FROM fin_entries WHERE {where} GROUP BY category, stage", tuple(args))
         g = lambda cat, st: sum(r["s"] for r in rows if r["category"] == cat and r["stage"] == st)

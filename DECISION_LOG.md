@@ -15,3 +15,10 @@
 | 2026-12-15 | Doanh thu chỉ tính bút toán `real` có mã chứng từ | Directive 16/27/31 |
 | 2026-12-15 | Command Center dùng http.server + một trang HTML | Không thêm build tool; giao diện lớn đã có ở OS/Office |
 | 2026-12-15 | Không tạo được repo GitHub mới từ phiên này -> lưu mã ở thư mục dự án `/mnt/project-files/minmin-corporation` có git cục bộ | Quyền phiên chỉ cho repo đã gắn |
+| 2026-12-16 | Phiếu thu/chi Office nhập vào đơn vị B00 riêng, pnl mặc định loại B00 | Directive 16/27: không nhận doanh thu sẵn có của chủ là do AI tạo ra |
+| 2026-12-16 | Chỉ nhập phiếu `da_duyet`, lọc lại đúng ngày phiếu | Phiếu chờ duyệt có thể bị từ chối; từ khoá có thể trúng trường khác |
+| 2026-12-16 | Chi phí AI từ `/usage` là `estimate` | `cost_est` là giá API quy đổi; gói thuê bao không trả tiền theo lượt |
+| 2026-12-16 | CI GitHub là người kiểm thử độc lập của Software Factory; Corporation không tự chạy mã | Tách người làm và người kiểm; không mở bề mặt thực thi mã mới |
+| 2026-12-16 | Giới hạn lượt họp cứng 2..40 trong mã | Directive: chống Agent nói vòng lặp |
+| 2026-12-16 | Lịch đồng bộ chưa cấu hình thì bỏ qua (skipped), không tạo ngoại lệ mỗi giờ | Tránh làm nhiễu danh sách việc cần chủ xử lý |
+| 2026-12-16 | Merge PR của chính mình khi CI xanh | Chủ sở hữu: "cứ tự triển khai mà ko cần xin ý kiến" |

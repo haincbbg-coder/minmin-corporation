@@ -67,7 +67,9 @@ def api(corp: Corporation, method: str, path: str, body: dict) -> tuple[int, obj
         if head == "business":
             return 200, {"units": corp.business.units(), "opportunities": corp.business.opportunities()}
         if head == "finance":
-            return 200, {p: corp.business.pnl(provenance=p) for p in ("real", "test", "estimate", "unverified")}
+            out = {p: corp.business.pnl(provenance=p) for p in ("real", "test", "estimate", "unverified")}
+            out["existing_B00"] = {"real": corp.business.pnl("B00", "real"), "estimate": corp.business.pnl("B00", "estimate")}
+            return 200, out
         if head == "mincoin":
             return 200, {"summary": corp.ledger.summary(), "verify": corp.ledger.verify(),
                          "recent": db.q("SELECT tx_id,kind,debit,credit,amount,memo,actor,at FROM ledger ORDER BY seq DESC LIMIT 100")}
@@ -91,6 +93,10 @@ def api(corp: Corporation, method: str, path: str, body: dict) -> tuple[int, obj
             return 200, corp.apps.all()
         if head == "improvements":
             return 200, db.q("SELECT * FROM improvements ORDER BY updated_at DESC")
+        if head == "meetings" and len(parts) == 2:
+            return 200, corp.meetings.get(parts[1])
+        if head == "meetings":
+            return 200, corp.meetings.all()
         if head == "report":
             from .reports import owner_report
             r = owner_report(corp)
@@ -127,6 +133,10 @@ def api(corp: Corporation, method: str, path: str, body: dict) -> tuple[int, obj
             return 200, {"task": tid, "note": "Câu hỏi đã vào hàng đợi; bộ não MinMin OS trả lời khi kết nối đã cấu hình."}
         if head == "tick":
             return 200, corp.tick()
+        if head == "apps" and len(parts) == 1:
+            from .factory import request_app
+            return 200, request_app(corp, "OWNER", body["app_id"], body["name"], body["need"], body["repo"],
+                                    body.get("branch") or f"mmc/{body['app_id']}")
         return 404, {"error": "không có"}
     return 405, {"error": "method"}
 
@@ -135,7 +145,7 @@ def make_handler(corp: Corporation, token: str):
     lock = threading.Lock()
 
     class H(BaseHTTPRequestHandler):
-        server_version = "MinMinCorp/0.1"
+        server_version = "MinMinCorp/0.2"
 
         def log_message(self, *a):
             pass

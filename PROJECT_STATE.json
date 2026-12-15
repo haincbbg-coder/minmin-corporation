@@ -1,22 +1,22 @@
 {
-  "label": "runtime_start",
-  "at": 1797356485.1368806,
+  "label": "manual",
+  "at": 1797357431.3076222,
   "agents": {
     "active": 34,
     "dormant": 466
   },
   "tasks": {
-    "DONE": 8
+    "DONE": 10
   },
   "goals": [
     {
       "id": "G-ROOT",
-      "progress": 0.25,
+      "progress": 0.2,
       "status": "active"
     },
     {
       "id": "G-PLATFORM",
-      "progress": 0.75,
+      "progress": 0.6,
       "status": "active"
     },
     {
@@ -32,13 +32,13 @@
   ],
   "ledger": {
     "ok": true,
-    "transactions": 27,
+    "transactions": 21,
     "supply": 1000000,
     "burned": 0
   },
   "audit": {
     "ok": true,
-    "checked": 186
+    "checked": 176
   },
   "emergency_stop": false,
   "real_budget_vnd": [
@@ -59,6 +59,6 @@
     "website": false,
     "payment_gateway": false
   },
-  "open_exceptions": 16,
+  "open_exceptions": 17,
   "pending_approvals": 0
 }
