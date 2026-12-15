@@ -1,22 +1,22 @@
 {
   "label": "manual",
-  "at": 1797357431.3076222,
+  "at": 1797357755.2450302,
   "agents": {
     "active": 34,
     "dormant": 466
   },
   "tasks": {
-    "DONE": 10
+    "DONE": 11
   },
   "goals": [
     {
       "id": "G-ROOT",
-      "progress": 0.2,
+      "progress": 0.1818,
       "status": "active"
     },
     {
       "id": "G-PLATFORM",
-      "progress": 0.6,
+      "progress": 0.5455,
       "status": "active"
     },
     {

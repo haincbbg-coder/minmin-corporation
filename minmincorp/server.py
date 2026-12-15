@@ -133,6 +133,9 @@ def api(corp: Corporation, method: str, path: str, body: dict) -> tuple[int, obj
             return 200, {"task": tid, "note": "Câu hỏi đã vào hàng đợi; bộ não MinMin OS trả lời khi kết nối đã cấu hình."}
         if head == "tick":
             return 200, corp.tick()
+        if head == "money" and parts[1:] == ["discover"]:
+            from .money import discover
+            return 200, discover(corp, body.get("unit"))
         if head == "apps" and len(parts) == 1:
             from .factory import request_app
             return 200, request_app(corp, "OWNER", body["app_id"], body["name"], body["need"], body["repo"],

@@ -42,6 +42,7 @@ DEFAULT_SCHEDULES = [
     ("office_sync", "WATCH", 3600, "office_sync", {}, 24),
     ("office_finance", "MONEY", 3600, "office_finance", {"days": 3}, 24),
     ("os_usage", "WATCH", 86400, "os_usage", {}, 1),
+    ("money_discover", "MONEY", 43200, "money_discover", {}, 2),
 ]
 
 BREAKER_THRESHOLD = 3
@@ -73,9 +74,11 @@ class Corporation:
             "connector_probe": self._h_connectors, "owner_report": self._h_report, "checkpoint": self._h_checkpoint,
             "goal_rollup": self._h_rollup, "office_sync": self._h_office_sync, "os_delegate": self._h_os_delegate,
             "export_os_agents": self._h_export_os_agents, "office_finance": self._h_office_finance,
-            "os_usage": self._h_os_usage, "ci_check": self._h_ci_check, "noop": lambda t: {"ok": True},
+            "os_usage": self._h_os_usage, "ci_check": self._h_ci_check,
+            "money_discover": self._h_money_discover, "os_result": self._h_os_result, "noop": lambda t: {"ok": True},
         }
-        self.checkers = {"os_delegate": lambda t, r: bool(r.get("queued") or r.get("text")),
+        self.checkers = {"os_delegate": lambda t, r: bool(r.get("queued") or r.get("text"))
+                         and not str(r.get("text", "")).startswith("CHƯA TẠO"),
                          "owner_report": lambda t, r: Path(r.get("path", "")).exists()}
         self._stop = False
 
@@ -387,7 +390,8 @@ class Corporation:
         txt = self.os.call("minmin_task", args)
         if txt.strip().startswith("ERROR"):
             raise RuntimeError(txt[:500])
-        return {"queued": True, "text": txt[:2000]}
+        from .money import os_task_id
+        return {"queued": True, "os_task": os_task_id(txt), "text": txt[:2000]}
 
     def _h_export_os_agents(self, t):
         brain = os.environ.get("MMC_OS_BRAIN_DIR")
@@ -412,3 +416,13 @@ class Corporation:
     def _h_ci_check(self, t):
         from . import factory
         return factory.ci_check(self, t, self.http_opener)
+
+    def _h_money_discover(self, t):
+        from . import money
+        if not self.os.configured:
+            return {"ok": True, "skipped": "MinMin OS chưa cấu hình (MMC_OS_URL, MMC_OS_HUB_TOKEN)"}
+        return {"ok": True, **money.discover(self, t["payload"].get("unit"))}
+
+    def _h_os_result(self, t):
+        from . import money
+        return money.os_result(self, t, self.http_opener)

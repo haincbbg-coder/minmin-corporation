@@ -22,3 +22,7 @@
 | 2026-12-16 | Giới hạn lượt họp cứng 2..40 trong mã | Directive: chống Agent nói vòng lặp |
 | 2026-12-16 | Lịch đồng bộ chưa cấu hình thì bỏ qua (skipped), không tạo ngoại lệ mỗi giờ | Tránh làm nhiễu danh sách việc cần chủ xử lý |
 | 2026-12-16 | Merge PR của chính mình khi CI xanh | Chủ sở hữu: "cứ tự triển khai mà ko cần xin ý kiến" |
+| 2026-12-16 | Nghiên cứu cơ hội giao bộ não MinMin OS ở mode suggest, Corporation chỉ đọc lại kết quả | Dùng bộ não chủ đã chọn, không thêm API LLM riêng, không tốn tiền ngoài ngân sách |
+| 2026-12-16 | Đọc kết quả bằng REST `/kanban/task/show` (token toàn quyền) thay vì `minmin_task op=list` | `list` chỉ trả trạng thái, không trả nội dung kết quả |
+| 2026-12-16 | Cơ hội không có nguồn http(s) dừng ở RESEARCH (hold) | Directive: không bịa số liệu; số không nguồn là giả thuyết |
+| 2026-12-16 | Lịch MONEY tối đa 2 lần/ngày | Tránh dùng quá nhiều lượt gói của chủ |
