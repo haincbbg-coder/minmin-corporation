@@ -1,0 +1,64 @@
+{
+  "label": "runtime_start",
+  "at": 1797356485.1368806,
+  "agents": {
+    "active": 34,
+    "dormant": 466
+  },
+  "tasks": {
+    "DONE": 8
+  },
+  "goals": [
+    {
+      "id": "G-ROOT",
+      "progress": 0.25,
+      "status": "active"
+    },
+    {
+      "id": "G-PLATFORM",
+      "progress": 0.75,
+      "status": "active"
+    },
+    {
+      "id": "G-REVENUE",
+      "progress": 0.0,
+      "status": "active"
+    },
+    {
+      "id": "G-PILOT",
+      "progress": 0.0,
+      "status": "active"
+    }
+  ],
+  "ledger": {
+    "ok": true,
+    "transactions": 27,
+    "supply": 1000000,
+    "burned": 0
+  },
+  "audit": {
+    "ok": true,
+    "checked": 186
+  },
+  "emergency_stop": false,
+  "real_budget_vnd": [
+    0,
+    0
+  ],
+  "connectors": {
+    "minmin_os": false,
+    "minmin_office": false,
+    "facebook_pages": false,
+    "facebook_ads": false,
+    "pancake_pos": false,
+    "tiktok_shop": false,
+    "tiktok_affiliate": false,
+    "shopee_shop": false,
+    "shopee_affiliate": false,
+    "youtube": false,
+    "website": false,
+    "payment_gateway": false
+  },
+  "open_exceptions": 16,
+  "pending_approvals": 0
+}
