@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử
 
-Chạy: `python -m pytest -q -rA` ngày 2026-12-15 17:56 UTC, Python 3.13.18.
+Chạy: `python -m pytest -q -rA` ngày 2026-12-15 18:02 UTC, Python 3.13.18.
 
 ```
 tests/test_corporation.py::test_500_distinct_agent_profiles
@@ -55,5 +55,11 @@ tests/test_phase2.py::test_meeting_turn_cap_and_owned_actions
 tests/test_phase2.py::test_software_factory_chain_and_ci_gate
 tests/test_phase2.py::test_ci_pending_retries_and_red_marks_failing
 tests/test_phase2.py::test_api_meetings_finance_and_app_request
-52 passed in 13.23s
+tests/test_phase3.py::test_parse_block
+tests/test_phase3.py::test_full_money_loop_waits_then_validates
+tests/test_phase3.py::test_no_source_is_held_at_research
+tests/test_phase3.py::test_negative_margin_rejected
+tests/test_phase3.py::test_unparseable_answer_recorded_not_looped
+tests/test_phase3.py::test_schedule_round_robin_and_skip_when_unconfigured
+58 passed in 17.45s
 ```

@@ -101,14 +101,19 @@
     },
     {
       "id": "P3-02",
-      "title": "Chuỗi tìm cơ hội doanh thu (MONEY) giao bộ não OS nghiên cứu, có cổng margin",
-      "state": "READY"
+      "title": "Vòng MONEY khép kín: OS nghiên cứu -> đọc kết quả -> cơ hội có cổng nguồn và margin",
+      "state": "DONE"
     },
     {
       "id": "P3-03",
       "title": "Mở rộng lên 100 Agent khi có việc thật",
       "state": "PENDING",
       "blocked_by": "kênh bán thật"
+    },
+    {
+      "id": "P4-01",
+      "title": "PLAN: phòng họp chọn cơ hội tuần, kế hoạch thử 7 ngày",
+      "state": "READY"
     }
   ]
 }

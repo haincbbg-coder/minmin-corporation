@@ -20,7 +20,8 @@ SCHEDULE_OWNERS = {"health": ("D16-004", "D16-001"), "audit": ("D20-002", "D20-0
                    "guardian": ("D19-002", "D19-001"), "connectors": ("D16-002", "D16-001"),
                    "daily_report": ("D17-002", "EXE-COS"), "goal_rollup": ("D17-001", "EXE-COS"),
                    "office_sync": ("D16-002", "D16-001"), "checkpoint": ("D16-004", "D16-001"),
-                   "office_finance": ("D15-001", "D20-001"), "os_usage": ("D16-004", "D20-002")}
+                   "office_finance": ("D15-001", "D20-001"), "os_usage": ("D16-004", "D20-002"),
+                   "money_discover": ("D02-001", "EXE-CSO")}
 
 INITIAL_SUPPLY = 1_000_000
 DEPT_BUDGET = 20_000
