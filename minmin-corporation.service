@@ -1,0 +1,17 @@
+[Unit]
+Description=MINMIN CORPORATION runtime + Command Center
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/minmin-corporation
+EnvironmentFile=-/etc/minmin-corporation.env
+ExecStart=/usr/bin/python3 -m minmincorp --state /var/lib/minmin-corporation serve
+Restart=always
+RestartSec=5
+User=minmin
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/minmin-corporation
+
+[Install]
+WantedBy=multi-user.target

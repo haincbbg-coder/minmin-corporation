@@ -1,0 +1,23 @@
+{
+  "updated": "2026-12-15",
+  "tasks": [
+    {"id": "P1-01", "title": "Audit MinMin OS + Office", "state": "DONE"},
+    {"id": "P1-02", "title": "Capability Matrix + hợp đồng tích hợp", "state": "DONE"},
+    {"id": "P1-03", "title": "Goal Engine + Task Queue + runtime", "state": "DONE"},
+    {"id": "P1-04", "title": "Agent Registry 500 DNA + HR lifecycle", "state": "DONE"},
+    {"id": "P1-05", "title": "Bộ nhớ 8 tầng + Second Brain", "state": "DONE"},
+    {"id": "P1-06", "title": "MINCOIN + lương KPI", "state": "DONE"},
+    {"id": "P1-07", "title": "Governance + audit + emergency stop", "state": "DONE"},
+    {"id": "P1-08", "title": "Business portfolio + finance", "state": "DONE"},
+    {"id": "P1-09", "title": "Evolution + App Registry", "state": "DONE"},
+    {"id": "P1-10", "title": "Command Center", "state": "DONE"},
+    {"id": "P1-11", "title": "Công ty thử nghiệm 26 Agent", "state": "DONE"},
+    {"id": "P1-12", "title": "Đẩy lên GitHub minmin-corporation", "state": "BLOCKED", "blocked_by": "chủ sở hữu tạo repo"},
+    {"id": "P2-01", "title": "Cấu hình kết nối OS/Office trên máy thật", "state": "BLOCKED", "blocked_by": "chủ sở hữu"},
+    {"id": "P2-02", "title": "Kết nối kênh bán thật B01", "state": "BLOCKED", "blocked_by": "tài khoản chủ sở hữu"},
+    {"id": "P2-03", "title": "Nhập bút toán thật tự động từ Office/Pancake", "state": "READY"},
+    {"id": "P2-04", "title": "Phòng họp AI", "state": "READY"},
+    {"id": "P2-05", "title": "Software Factory đầu-cuối", "state": "READY"},
+    {"id": "P2-06", "title": "Chi phí AI thật từ MinMin OS /usage", "state": "READY"}
+  ]
+}

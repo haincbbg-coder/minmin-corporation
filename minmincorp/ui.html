@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MINMIN CORPORATION - Trung tâm điều hành</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1b26;--mute:#6b6878;--line:#e4e1ea;--brand:#5b3cc4;--ok:#1f8a4c;--warn:#b7791f;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#15141b;--card:#1e1c27;--ink:#ecebf2;--mute:#9a97a8;--line:#2e2b3a;--brand:#9d86ff}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:2}
+header h1{font-size:16px;margin:0;letter-spacing:.02em}header .sp{flex:1}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+nav button{border:0;background:none;color:var(--mute);padding:6px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;font:inherit}
+nav button.on{background:var(--brand);color:#fff}
+main{padding:16px;max-width:1200px;margin:0 auto}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.k{color:var(--mute);font-size:13px}.v{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500}.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+button.act{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+button.stop{background:var(--bad)}input,textarea,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+pre{white-space:pre-wrap;font-size:13px}details summary{cursor:pointer}.note{color:var(--mute);font-size:13px;margin:6px 0 12px}
+</style>
+</head>
+<body>
+<header><h1>MINMIN CORPORATION</h1><span id="st" class="pill">...</span><span class="sp"></span>
+<input id="tok" type="password" placeholder="Khoá chủ sở hữu" size="18">
+<button class="act stop" id="estop">Dừng khẩn cấp</button></header>
+<nav id="nav"></nav>
+<main id="main"><p class="note">Nhập khoá chủ sở hữu (tệp state/owner.token) để xem.</p></main>
+<script>
+const $=s=>document.querySelector(s);const tok=$('#tok');tok.value=localStorage.mmcTok||'';tok.onchange=()=>{localStorage.mmcTok=tok.value;go(cur)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd=n=>(Number(n)||0).toLocaleString('vi-VN')+' đ';const ts=t=>t?new Date(Number(t)*1000).toLocaleString('vi-VN'):'';
+async function A(p,body){const r=await fetch('/api/'+p,{method:body?'POST':'GET',headers:{'Authorization':'Bearer '+tok.value,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+const tbl=(rows,cols)=>'<table><tr>'+cols.map(c=>'<th>'+esc(c[1])+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+(c[2]?c[2](r[c[0]],r):esc(r[c[0]]))+'</td>').join('')+'</tr>').join('')+'</table>';
+const card=(k,v,cls='')=>`<div class="card"><div class="k">${esc(k)}</div><div class="v ${cls}">${v}</div></div>`;
+const V={
+ 'Tổng quan':async()=>{const o=await A('overview');const p=o.pnl_real,a=o.agents;$('#st').textContent=o.emergency_stop?'ĐANG DỪNG':'Đang chạy';
+  return `<p class="note">Số liệu tiền chỉ tính bút toán THẬT có chứng từ. Cập nhật vòng chạy: ${ts(o.last_tick)||'chưa chạy'}.</p><div class="grid">`+
+  card('Lợi nhuận ròng thật',vnd(p.net_profit),p.net_profit>0?'ok':'')+card('Doanh thu ghi nhận',vnd(p.revenue_recognized))+card('Tiền đã thu',vnd(p.cash_collected))+
+  card('Hoa hồng chờ / đã nhận',vnd(p.commission_pending)+' / '+vnd(p.commission_paid))+card('Chi phí',vnd(p.total_cost))+
+  card('Agent đang làm / tổng',(a.active||0)+' / '+Object.values(a).reduce((x,y)=>x+y,0))+card('Việc trong hàng đợi',esc(JSON.stringify(o.tasks)))+
+  card('Sổ cái MINCOIN',o.ledger.ok?'hợp lệ':'LỖI',o.ledger.ok?'ok':'bad')+card('Nhật ký kiểm toán',o.audit.ok?'hợp lệ':'LỖI',o.audit.ok?'ok':'bad')+
+  card('Hạn mức tiền thật',vnd(o.real_budget_vnd[0])+' (đã dùng '+vnd(o.real_budget_vnd[1])+')')+card('Ngoại lệ mở',o.open_exceptions,o.open_exceptions?'warn':'')+card('Chờ phê duyệt',o.pending_approvals)+'</div>'+
+  '<h3>Chế độ hoạt động</h3><div class="grid">'+Object.entries(o.modes).map(([m,x])=>`<div class="card"><b>${m}</b> <span class="k">${esc(x.label)}</span><br><label><input type="checkbox" ${x.on?'checked':''} onchange="A('mode',{mode:'${m}',on:this.checked})"> bật</label></div>`).join('')+'</div>'},
+ 'Sơ đồ tổ chức':async()=>{const d=await A('org');return d.map(x=>`<details class="card"><summary><b>${esc(x.id)} ${esc(x.name)}</b> - ${x.agents.length} ghế, ${x.agents.filter(a=>a.status=='active').length} đang làm ${x.reports_independently?'<span class="pill">báo cáo độc lập cho chủ</span>':''}</summary>`+
+  tbl(x.agents,[['id','Mã',(v)=>`<a href="#" onclick="agent('${v}');return false">${v}</a>`],['name','Tên'],['title','Chức danh'],['level','Cấp'],['manager','Cấp trên'],['status','Trạng thái'],['activity','Hoạt động']])+'</details>').join('')},
+ 'Mục tiêu':async()=>{const g=await A('goals');const r=(n,d=0)=>`<div style="margin-left:${d*18}px" class="card"><b>${esc(n.id)}</b> ${esc(n.objective)} <span class="pill">${Math.round(n.progress*100)}%</span> <span class="k">${esc(n.owner)}</span></div>`+n.children.map(c=>r(c,d+1)).join('');return g.map(n=>r(n)).join('')},
+ 'Nhiệm vụ':async()=>tbl(await A('tasks'),[['id','Mã'],['title','Việc'],['state','Trạng thái',v=>`<span class="pill">${esc(v)}</span>`],['assignee','Người làm'],['reviewer','Người kiểm'],['executor','Thực thi'],['attempts','Lần'],['error','Lỗi',v=>esc(String(v||'').slice(0,120))],['updated_at','Cập nhật',ts]]),
+ 'Kinh doanh':async()=>{const b=await A('business');return '<p class="note">Đơn vị "blocked" là chưa có kết nối tài khoản thật. Không có doanh thu giả lập.</p>'+tbl(b.units,[['id','Mã'],['name','Đơn vị'],['owner','Phụ trách'],['status','Trạng thái'],['required_connectors','Cần kết nối',v=>esc(v.join(', '))],['pnl','Lãi ròng thật',v=>vnd(v.net_profit)]])+'<h3>Cơ hội</h3>'+tbl(b.opportunities,[['id','Mã'],['title','Cơ hội'],['stage','Giai đoạn'],['score','Điểm'],['decision','Quyết định']])},
+ 'Tài chính':async()=>{const f=await A('finance');return Object.entries(f).map(([k,p])=>`<div class="card"><b>${k=='real'?'THẬT':k}</b> ${p.entries} bút toán. Doanh thu ${vnd(p.revenue_recognized)}, thu ${vnd(p.cash_collected)}, chi ${vnd(p.total_cost)}, lãi ròng <b>${vnd(p.net_profit)}</b></div>`).join('')},
+ 'MINCOIN':async()=>{const m=await A('mincoin');return `<p class="note">MNC là đơn vị kế toán nội bộ, không phải tiền thật hay tài sản mã hoá.</p><div class="grid">`+card('Đã phát hành',m.summary.supply_issued)+card('Kho bạc',m.summary.treasury)+card('Ví Agent',m.summary.wallets_total)+card('Toàn vẹn',m.verify.ok?'hợp lệ':'LỖI',m.verify.ok?'ok':'bad')+'</div>'+tbl(m.recent,[['tx_id','Mã'],['kind','Loại'],['debit','Nợ'],['credit','Có'],['amount','MNC'],['memo','Nội dung'],['actor','Người lập'],['at','Lúc',ts]])},
+ 'Lương Agent':async()=>(await A('payroll')).map(r=>`<details class="card"><summary><b>${esc(r.period)}</b> ${esc(r.status)} tổng ${r.total} MNC (CFO ${esc(r.computed_by)}, CHRO ${esc(r.confirmed_by)}, Kiểm toán ${esc(r.verified_by)})</summary>`+tbl(r.lines,[['agent','Agent'],['base','Lương cơ bản'],['achievement','KPI %'],['coef','Hệ số'],['value_bonus','Thưởng giá trị'],['initiative_bonus','Thưởng sáng kiến'],['pay','Thực lĩnh']])+'</details>').join('')||'<p class="note">Chưa có kỳ lương.</p>',
+ 'Phê duyệt':async()=>tbl(await A('approvals'),[['id','Mã'],['level','Cấp'],['action','Hành động'],['requested_by','Người đề nghị'],['detail','Chi tiết',v=>esc(String(v).slice(0,160))],['status','Trạng thái',(v,r)=>v=='pending'?`<button class="act" onclick="dec('${r.id}',1)">Duyệt</button> <button class="act stop" onclick="dec('${r.id}',0)">Từ chối</button>`:esc(v)]]),
+ 'Kiểm toán':async()=>{const a=await A('audit');return `<p>Chuỗi băm: <b class="${a.verify.ok?'ok':'bad'}">${a.verify.ok?'hợp lệ':'BỊ SỬA tại '+a.verify.broken_at}</b> (${a.verify.checked} dòng)</p>`+tbl(a.recent,[['seq','#'],['at','Lúc',ts],['actor','Ai'],['action','Hành động'],['target','Đối tượng'],['level','Cấp'],['decision','Kết quả']])},
+ 'Ngoại lệ':async()=>tbl(await A('exceptions'),[['kind','Loại'],['detail','Chi tiết'],['needs_owner','Cần chủ',v=>v?'<b class="warn">có</b>':'không'],['at','Lúc',ts]]),
+ 'Sức khoẻ hệ thống':async()=>{const h=await A('health');return '<h3>Lịch chạy</h3>'+tbl(h.schedules,[['name','Tên'],['mode','Chế độ'],['every_s','Chu kỳ (giây)'],['last_run','Lần cuối',ts],['enabled','Bật']])+'<h3>Checkpoint</h3>'+tbl(h.checkpoints,[['id','#'],['label','Nhãn'],['at','Lúc',ts]])+'<h3>Dead-letter</h3>'+tbl(h.dead_letter,[['task','Việc'],['reason','Lý do'],['at','Lúc',ts]])+'<h3>Circuit breaker</h3>'+tbl(h.breakers,[['name','Kênh'],['failures','Lỗi liên tiếp'],['open_until','Ngắt tới',ts]])},
+ 'Software Factory':async()=>tbl(await A('apps'),[['id','Mã'],['name','Ứng dụng'],['purpose','Mục đích'],['version','Phiên bản'],['status','Trạng thái'],['tests_passed','Test đạt'],['repo','Repo']]),
+ 'Evolution':async()=>tbl(await A('improvements'),[['id','Mã'],['target','Đối tượng'],['hypothesis','Giả thuyết'],['metric','Chỉ số'],['baseline','Trước'],['candidate','Sau'],['status','Trạng thái']]),
+ 'Chat với Agent':async()=>`<div class="card"><p class="note">Câu hỏi được giao cho Agent qua bộ não MinMin OS (khi đã cấu hình kết nối). Trả lời về hàng đợi Nhiệm vụ.</p><input id="ca" placeholder="Mã Agent, vd EXE-CEO"> <br><br><textarea id="cm" rows="3" style="width:100%"></textarea><br><button class="act" onclick="chat()">Gửi</button> <span id="cr"></span></div>`,
+ 'Báo cáo chủ sở hữu':async()=>'<pre class="card">'+esc((await A('report')).markdown)+'</pre>',
+};
+let cur='Tổng quan';$('#nav').innerHTML=Object.keys(V).map(k=>`<button data-k="${k}">${k}</button>`).join('');
+$('#nav').onclick=e=>{if(e.target.dataset.k)go(e.target.dataset.k)};
+async function go(k){cur=k;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));try{$('#main').innerHTML=await V[k]()}catch(e){$('#main').innerHTML='<p class="bad">'+esc(e.message)+'</p>'}}
+async function agent(id){const a=await A('agents/'+id);$('#main').innerHTML=`<div class="card"><h2>${esc(a.name)} - ${esc(a.title)}</h2><p>${esc(a.id)} | ${esc(a.department)} | cấp ${a.level} | cấp trên ${esc(a.manager)} | ${esc(a.status)} / ${esc(a.activity)} | mô hình ${esc(a.model_tier)} | ví ${a.wallet_balance} MNC | phiên bản ${a.version}</p><p><b>Chuyên môn:</b> ${esc(a.specialty)}</p><p><b>Quyền:</b> ${esc(a.permissions.join(', '))}</p><p><b>KPI:</b> ${esc(a.kpis.map(k=>k.metric).join(', '))}</p><p><b>Cấp dưới:</b> ${esc(a.subordinates.join(', ')||'không')}</p><details><summary>System prompt</summary><pre>${esc(a.system_prompt)}</pre></details><details><summary>Lịch sử</summary><pre>${esc(JSON.stringify(a.history,null,1))}</pre></details></div>`}
+async function dec(id,ok){await A('approvals/'+id,{approve:!!ok});go(cur)}
+async function chat(){try{const r=await A('chat',{agent:$('#ca').value.trim(),message:$('#cm').value});$('#cr').textContent='Đã giao việc '+r.task}catch(e){$('#cr').textContent=e.message}}
+$('#estop').onclick=async()=>{if(!tok.value)return;const o=await A('overview');await A(o.emergency_stop?'resume':'stop',{reason:'bấm trên Command Center'});go(cur)};
+if(tok.value)go(cur);
+</script>
+</body>
+</html>
